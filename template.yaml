@@ -22,7 +22,6 @@ Parameters:
 
 Globals:
   Function:
-    PackageType: Image
     Architectures: [x86_64]
     MemorySize: 1024
     Timeout: 60
@@ -85,6 +84,7 @@ Resources:
   IngestFunction:
     Type: AWS::Serverless::Function
     Properties:
+      PackageType: Image
       Description: Hourly - fetch fires (FIRMS), weather (Open-Meteo), PM2.5 (OpenAQ) into S3
       Timeout: 300
       ImageConfig:
@@ -104,6 +104,7 @@ Resources:
   ForecastFunction:
     Type: AWS::Serverless::Function
     Properties:
+      PackageType: Image
       Description: Hourly - trajectories, XGBoost forecast, TreeSHAP, publish JSON + DynamoDB
       Timeout: 300
       MemorySize: 2048
@@ -125,6 +126,7 @@ Resources:
   AlertFunction:
     Type: AWS::Serverless::Function
     Properties:
+      PackageType: Image
       Description: Daily 18:30 IST - SNS smog alerts for tomorrow
       ImageConfig:
         Command: ["dhuaan.handlers.alert_handler.handler"]
@@ -144,6 +146,7 @@ Resources:
   ApiFunction:
     Type: AWS::Serverless::Function
     Properties:
+      PackageType: Image
       Description: REST API - site data, alert subscriptions, Ask Dhuaan (Strands agent on Bedrock)
       Timeout: 29
       ImageConfig:

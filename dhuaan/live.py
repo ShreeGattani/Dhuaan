@@ -23,8 +23,10 @@ def run_ingest() -> dict:
     cities = config.load_cities()
     stations = config.load_stations()
     fires = firms.fetch_recent(days=5)
-    wind = weather.fetch_wind_grid(past_days=4, forecast_days=3)
-    cw = weather.fetch_city_weather(cities, past_days=4, forecast_days=3)
+    # 4 UTC days, not 3: from 00:00 to 05:30 IST it is still "yesterday" in UTC, and the
+    # +48 h target day would otherwise have no weather.
+    wind = weather.fetch_wind_grid(past_days=4, forecast_days=4)
+    cw = weather.fetch_city_weather(cities, past_days=4, forecast_days=4)
     pm = openaq.recent_hours(stations, hours=72)
     storage.put_table(f"{LIVE}/fires", fires)
     storage.put_table(f"{LIVE}/wind", wind)

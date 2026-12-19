@@ -133,5 +133,7 @@ Check: on the live site, Forecast shows today's numbers, Ask answers a question,
 | Open-Meteo 429 errors | The free limit is 10,000 calls a day; the code backs off; wait and rerun (it resumes) |
 | `config/stations.json not found` | Run step 2 |
 | `sam build` fails | Start Docker Desktop |
+| `sam build` says no container runtime, but Docker is running (Mac) | `export DOCKER_HOST=unix://$HOME/.docker/run/docker.sock` |
+| `sam build` says `failed to export image` (Apple chip) | `sam build --use-buildkit` |
 | Ask returns "internal error" | Check CloudWatch logs for ApiFunction; usually Bedrock model access or a wrong `BedrockModelId` |
 | Website says "No data yet" | Run `python -m dhuaan.cli export`, or check `API_BASE` |
