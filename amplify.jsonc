@@ -1,0 +1,9 @@
+{
+  // Amplify Gen 3 settings (Gen 3 does not read amplify.yml). Static site: nothing to install or build.
+  "name": "dhuaan",
+  "deploy": {
+    "install": "echo 'Static site, nothing to install'",
+    "build": "echo 'Static site, nothing to build'",
+    "output_directory": "frontend"
+  }
+}

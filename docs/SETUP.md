@@ -109,7 +109,7 @@ Check: the curl command prints JSON. The scheduled runs take over from here (ing
 ## 7. Host the website on Amplify
 
 1. Set `API_BASE` in `frontend/config.js` to your ApiUrl and commit it.
-2. In the AWS console, open Amplify → Create new app → GitHub → pick your repo. It reads `amplify.yml` and serves the `frontend/` folder.
+2. In the AWS console, open Amplify → Create new app → GitHub → pick your repo. It reads `amplify.jsonc` (Amplify Gen 3) or `amplify.yml` (Amplify Hosting) and serves the `frontend/` folder.
 3. Open the Amplify URL, then lock the API to it:
    ```bash
    sam deploy --parameter-overrides AllowedOrigin=https://main.xxxx.amplifyapp.com
