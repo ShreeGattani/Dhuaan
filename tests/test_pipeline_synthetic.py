@@ -137,6 +137,25 @@ def test_offline_and_live_pipeline(sandbox, monkeypatch):
     assert latest["traces"]["delhi"]["path"]
 
 
+def test_ask_falls_back_to_forecast(sandbox, monkeypatch):
+    pytest.importorskip("strands")
+    from dhuaan.agent import dhuaan_agent
+    from dhuaan.handlers.api_handler import handler
+
+    def broken(*_a, **_k):
+        raise RuntimeError("bedrock unavailable")
+
+    monkeypatch.setattr(dhuaan_agent, "ask", broken)
+    fc = {"target_date": "2025-11-19", "pm25": 130.0, "low": 90.0, "high": 170.0, "band": "Very poor",
+          "explanation": {"groups": [{"group": "Wind", "contribution": -5.0}]}}
+    storage.put_json("site-data/forecast/latest.json", {"forecasts": {"delhi": [fc], "noida": []}})
+    ev = {"rawPath": "/ask", "requestContext": {"http": {"method": "POST"}}}
+    body = json.loads(handler({**ev, "body": json.dumps({"question": "Run at 6?", "city": "Delhi"})}, None)["body"])
+    assert body["fallback"] and "unavailable" in body["answer"] and "130" in body["answer"]
+    body = json.loads(handler({**ev, "body": json.dumps({"question": "How is Noida?", "city": "Delhi"})}, None)["body"])
+    assert "no forecast" in body["answer"]
+
+
 def test_api_handler_data_route(sandbox):
     importlib.import_module("dhuaan.handlers.api_handler")
     from dhuaan.handlers.api_handler import handler

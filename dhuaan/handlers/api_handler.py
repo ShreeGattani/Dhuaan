@@ -77,5 +77,30 @@ def _ask(body: dict) -> dict:
     question = str(body.get("question", "")).strip()[:500]
     if not question:
         return _resp(400, {"error": "question is required"})
-    city = body.get("city")
-    return _resp(200, {"answer": ask(question, city=city if isinstance(city, str) else None)})
+    city = body.get("city") if isinstance(body.get("city"), str) else None
+    try:
+        return _resp(200, {"answer": ask(question, city=city)})
+    except Exception as exc:  # Bedrock unavailable: give the forecast itself, clearly labelled
+        print("ask error:", repr(exc))
+        return _resp(200, {"answer": _plain_answer(question, city), "fallback": True})
+
+
+def _plain_answer(question: str, city: str | None) -> str:
+    """The forecast in fixed sentences, without a language model."""
+    cities = config.load_cities()
+    named = [k for k, c in cities.items() if c["name"].lower() in question.lower()]
+    picked = [k for k, c in cities.items() if city and city.lower() in (k, c["name"].lower())]
+    key = (named or picked or ["delhi"])[0]
+    fcs = (storage.get_json("site-data/forecast/latest.json") or {}).get("forecasts", {}).get(key) or []
+    if not fcs:
+        return "The AI assistant is unavailable right now, and there is no forecast for this city yet."
+    parts = [f"The AI assistant is unavailable right now, so here is the forecast for {cities[key]['name']}."]
+    for f in fcs:
+        parts.append(f"{f['target_date']}: {f['pm25']:.0f} µg/m³ ({f['band']}), likely {f['low']:.0f}–{f['high']:.0f}.")
+    e = fcs[0]["explanation"]
+    top = ", ".join(f"{g['group'].lower()} ({g['contribution']:+.0f})" for g in e["groups"][:3])
+    parts.append(f"Biggest factors for the first day, in µg/m³ compared with today: {top}.")
+    parts.append("These are daily averages, not hourly values.")
+    if fcs[0]["pm25"] > 90:
+        parts.append("At this level, consider moving outdoor exercise indoors.")
+    return " ".join(parts)
