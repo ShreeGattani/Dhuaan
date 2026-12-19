@@ -34,9 +34,9 @@
   // ---------------- map ----------------
   const map = L.map("map", { zoomControl: true, preferCanvas: true, attributionControl: true })
     .setView([29.6, 76.6], 6);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: "abcd", maxZoom: 10, minZoom: 5,
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 10, minZoom: 5, className: "basemap",
   }).addTo(map);
   const layers = {
     trails: L.layerGroup().addTo(map),
@@ -86,6 +86,9 @@
     });
   }
 
+  // Delhi NCR cities sit close together: spread their labels so all stay readable.
+  const LABEL_SIDE = { delhi: ["left", [-8, 0]], ghaziabad: ["top", [0, -8]], gurugram: ["bottom", [0, 8]] };
+
   function drawCities(values) {
     layers.cities.clearLayers();
     for (const [key, c] of Object.entries(state.meta.cities)) {
@@ -95,8 +98,8 @@
         radius: key === state.city ? 10 : 7, color: key === state.city ? css("--indigo") : "#fff",
         weight: key === state.city ? 3 : 2, fillColor: b ? css(b[2]) : "#999", fillOpacity: 1,
       }).addTo(layers.cities);
-      m.bindTooltip(`${c.name}${v != null ? ` ${fmt(v)}` : ""}`, { permanent: true, direction: "right",
-        offset: [8, 0], className: "city-label" });
+      m.bindTooltip(`${c.name}${v != null ? ` ${fmt(v)}` : ""}`, { permanent: true,
+        direction: (LABEL_SIDE[key] || ["right"])[0], offset: (LABEL_SIDE[key] || [0, [8, 0]])[1], className: "city-label" });
       m.on("click", () => setCity(key));
     }
   }
@@ -135,7 +138,7 @@
   function waterfall(id, expl, opts = {}) {
     if (!expl) { chart(id, { type: "bar", data: { labels: [], datasets: [] } }); return; }
     const groups = expl.groups.filter((g) => Math.abs(g.contribution) >= 0.5).slice(0, opts.max || 7);
-    const labels = ["Typical winter day", ...groups.map((g) => g.group), "Forecast"];
+    const labels = ["Today's level", ...groups.map((g) => g.group), "Forecast"];
     const bars = [];
     let run = expl.base_value;
     bars.push([0, run]);
@@ -151,7 +154,7 @@
         plugins: { legend: { display: false }, cursor: { index: null },
           tooltip: { callbacks: { label: (c) => {
             const i = c.dataIndex;
-            if (i === 0) return `Typical: ${fmt(expl.base_value)} µg/m³`;
+            if (i === 0) return `Starting from about today's level: ${fmt(expl.base_value)} µg/m³`;
             if (i === bars.length - 1) return `Forecast: ${fmt(expl.prediction)} µg/m³`;
             const v = groups[i - 1].contribution;
             return `${v > 0 ? "+" : ""}${fmt(v)} µg/m³`;
@@ -221,9 +224,9 @@
       <div class="reading"><div class="k">Fires the air passed</div>
         <div class="v">${fmt(cityDay.trace && cityDay.trace.fires_touched)}</div>
         <div class="s">${d.fires.length.toLocaleString("en-IN")} fires detected in the region</div></div>
-      <div class="reading"><div class="k">Linked to farm fires</div>
+      <div class="reading"><div class="k">Push from farm fires</div>
         <div class="v">${h ? fmt(100 * h.explanation.fire_share) + "%" : "–"}</div>
-        <div class="s">model estimate (SHAP)</div></div>`;
+        <div class="s">of the forecast (SHAP estimate)</div></div>`;
     $("r-why-note").textContent = h
       ? "The model never saw this winter. Bars show how each factor moved its forecast for this day."
       : "Train the model to see explanations here.";
@@ -323,7 +326,7 @@
         <div class="when">${f.horizon === 1 ? "Tomorrow" : "Day after"}, ${niceDate(f.target_date, { weekday: "short", day: "numeric", month: "short" })}</div>
         <div class="num">${fmt(f.pm25)}</div><div class="unit">µg/m³ ${chip(f.pm25)}</div>
         <div class="range">Likely ${fmt(f.low)}–${fmt(f.high)}</div>
-        <div class="fire">${fmt(100 * f.explanation.fire_share)}% linked to farm fires</div></div>`;
+        <div class="fire">${fmt(100 * f.explanation.fire_share)}% of this is a push from farm fires</div></div>`;
     }).join("") || "<p>No forecast for this city (no recent station data).</p>";
     const t1 = fs.find((f) => f.horizon === 1);
     waterfall("f-why", t1 && t1.explanation);
@@ -335,13 +338,14 @@
     const v = state.validation;
     if (!v) { $("a-lede").textContent = "Train the model to see how accurate it is."; return; }
     const m = v.metrics["1"];
+    const vs = (p) => `${fmt(Math.abs(p), 1)}% ${p >= 0 ? "better" : "worse"}`;
     $("a-lede").innerHTML = `On the ${v.test_season} winter, which the model never saw, tomorrow's PM2.5 was off by
-      <strong>${fmt(m.dhuaan.mae)} µg/m³</strong> on average: ${fmt(m.improvement_vs_weather_only_pct, 1)}% better than the
-      same model without fire data and ${fmt(m.improvement_vs_persistence_pct, 1)}% better than assuming tomorrow equals today.`;
+      <strong>${fmt(m.dhuaan.mae)} µg/m³</strong> on average: ${vs(m.improvement_vs_weather_only_pct)} than the
+      same model without fire data and ${vs(m.improvement_vs_persistence_pct)} than assuming tomorrow equals today.`;
     const rows = [["Dhuaan (fires + weather)", "dhuaan", true], ["Weather only", "weather_only"], ["Tomorrow = today", "persistence"]];
     const cell = (x, d = 0) => (x == null ? "–" : fmt(x, d));
     $("a-table").innerHTML = `<thead><tr><th>Next-day forecast</th><th>Avg error</th><th>RMSE</th><th>R²</th><th>Smog days caught</th></tr></thead><tbody>`
-      + rows.map(([label, k, ours]) => `<tr class="${ours ? "ours" : ""}"><td>${label}</td><td>${cell(m[k].mae)}</td>
+      + rows.map(([label, k, ours]) => `<tr class="${ours ? "ours" : ""}"><td>${label}</td><td>${cell(m[k].mae, 1)}</td>
         <td>${cell(m[k].rmse)}</td><td>${cell(m[k].r2, 2)}</td><td>${m[k].spike_recall == null ? "–" : fmt(100 * m[k].spike_recall) + "%"}</td></tr>`).join("")
       + "</tbody>";
     const s = v.series["1"][state.city];

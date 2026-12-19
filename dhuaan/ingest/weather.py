@@ -19,6 +19,7 @@ from .. import config
 
 HIST_URL = "https://historical-forecast-api.open-meteo.com/v1/forecast"
 LIVE_URL = "https://api.open-meteo.com/v1/forecast"
+ERA5_URL = "https://archive-api.open-meteo.com/v1/archive"
 CITY_VARS = [
     "boundary_layer_height",
     "wind_speed_10m",
@@ -116,7 +117,13 @@ def fetch_city_weather(cities: dict, start: date | None = None, end: date | None
         df.insert(0, "time", pd.to_datetime(h["time"], utc=True))
         df.insert(0, "city", key)
         frames.append(df)
-    return pd.concat(frames, ignore_index=True)
+    out = pd.concat(frames, ignore_index=True)
+    # The forecast archive has no mixing height before 2024; ERA5 has the same variable.
+    if start and end and out["boundary_layer_height"].isna().all():
+        era5 = {**params, "hourly": "boundary_layer_height"}
+        out["boundary_layer_height"] = np.concatenate(
+            [np.asarray(loc["hourly"]["boundary_layer_height"], dtype=float) for loc in _request(ERA5_URL, era5)])
+    return out
 
 
 def fetch_wind_grid_season(start: date, end: date) -> pd.DataFrame:

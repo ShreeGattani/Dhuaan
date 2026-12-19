@@ -6,6 +6,10 @@
    that it matches XGBoost's built-in TreeSHAP used in Lambda.
 3. Deployment: refit on every labelled season and save models + metadata.
 
+The models predict the CHANGE from the issue day's PM2.5 (target minus pm25_lag1);
+the forecast is pm25_lag1 plus that change. Chosen by leave-one-season-out on the
+training seasons, not on TEST_SEASON.
+
 Outputs (storage): models/model_h{h}.json, models/eval_h{h}.json, models/meta.json,
 site-data/validation.json; local figures in docs/figures/.
 """
@@ -41,10 +45,11 @@ SPIKE = 120.0  # µg/m³: start of "Very poor" in India's AQI
 
 
 def _fit(X: pd.DataFrame, y: pd.Series):
+    """Fit the change from the issue day's PM2.5, not the level."""
     import xgboost as xgb
 
     model = xgb.XGBRegressor(**PARAMS)
-    model.fit(X.astype(float), y.astype(float))
+    model.fit(X.astype(float), (y - X["pm25_lag1"]).astype(float))
     return model
 
 
@@ -92,9 +97,9 @@ def train() -> dict:
 
         full = _fit(tr[ALL_FEATURES], tr["pm25"])
         no_fire = _fit(tr[NO_FIRE_FEATURES], tr["pm25"])
-        p_full = full.predict(te[ALL_FEATURES].astype(float))
-        p_nofire = no_fire.predict(te[NO_FIRE_FEATURES].astype(float))
         p_persist = te["pm25_lag1"].to_numpy()  # "tomorrow = today"
+        p_full = np.maximum(p_persist + full.predict(te[ALL_FEATURES].astype(float)), 0.0)
+        p_nofire = np.maximum(p_persist + no_fire.predict(te[NO_FIRE_FEATURES].astype(float)), 0.0)
 
         m = {
             "dhuaan": _metrics(y, p_full),
@@ -130,6 +135,7 @@ def train() -> dict:
 
     meta = {
         "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "target": "change from pm25_lag1",
         "features": ALL_FEATURES,
         "feature_labels": FEATURE_LABELS,
         "feature_groups": FEATURE_GROUPS,
@@ -184,7 +190,7 @@ def _shap_figure(values, X, h):
         out = config.ROOT / "docs" / "figures"
         out.mkdir(parents=True, exist_ok=True)
         shap.summary_plot(values, X.rename(columns=FEATURE_LABELS), show=False, max_display=12)
-        plt.title(f"What drives the {24 * h} h PM2.5 forecast (test season)")
+        plt.title(f"Change from today's PM2.5, {24 * h} h ahead")
         plt.tight_layout()
         plt.savefig(out / f"shap_summary_h{h}.png", dpi=160)
         plt.close("all")

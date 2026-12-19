@@ -41,7 +41,7 @@ PUNJAB_HARYANA_BOX = (73.8, 29.5, 77.6, 32.6)
 # --- Season / history ----------------------------------------------------------
 SEASON_START = (10, 1)   # 1 October
 SEASON_END = (12, 31)    # 31 December
-HISTORY_SEASONS = [int(s) for s in os.getenv("HISTORY_SEASONS", "2022,2023,2024,2025,2026").split(",")]
+HISTORY_SEASONS = [int(s) for s in os.getenv("HISTORY_SEASONS", "2021,2022,2023,2024,2025,2026").split(",")]
 TEST_SEASON = int(os.getenv("TEST_SEASON", "2025"))      # held out for validation
 REPLAY_SEASON = int(os.getenv("REPLAY_SEASON", "2026"))  # shown in the Time Machine
 

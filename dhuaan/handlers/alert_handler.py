@@ -33,7 +33,7 @@ def handler(event, context):
             f"Forecast PM2.5: {tomorrow['pm25']:.0f} µg/m³ ({tomorrow['band']}), "
             f"likely range {tomorrow['low']:.0f}–{tomorrow['high']:.0f}.\n"
             f"Main reasons: {why}.\n"
-            f"Estimated share linked to farm fires: {100 * tomorrow['explanation']['fire_share']:.0f}%.\n\n"
+            f"Estimated push from farm fires: {100 * tomorrow['explanation']['fire_share']:.0f}% of the forecast.\n\n"
             "Consider shifting outdoor exercise, keeping windows closed in the early morning, "
             "and using a well-fitted N95 mask outdoors."
         )

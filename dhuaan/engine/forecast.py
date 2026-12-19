@@ -53,8 +53,11 @@ class Forecaster:
         for h, group in rows.groupby("horizon"):
             b = self.boosters[int(h)]
             X = group[self.features].astype(float)
-            preds = b.predict(xgb.DMatrix(X, feature_names=self.features))
+            # The model predicts the change from the issue day's PM2.5, so add that level back.
+            today = X["pm25_lag1"].to_numpy()
+            preds = today + b.predict(xgb.DMatrix(X, feature_names=self.features))
             contribs, bases = tree_shap(b, X)
+            bases = today + bases
             q = self.meta["residual_quantiles"][str(int(h))]
             for i, (idx, row) in enumerate(group.iterrows()):
                 pred = float(max(preds[i], 0.0))

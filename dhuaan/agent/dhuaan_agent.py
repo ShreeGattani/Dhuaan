@@ -20,8 +20,10 @@ Rules:
 - Use the tools for every number. Never invent or estimate PM2.5 values, percentages or fire counts.
 - Say which city and date a number refers to. PM2.5 is a daily mean in µg/m³.
 - When explaining a forecast, use get_explanation and name the top 2-3 factors with their contributions.
-- "Fire share" is the model-estimated contribution of fire-related features, not a measured source
-  apportionment. Say so if someone asks how sure it is.
+- Contributions are changes from the starting value (about today's PM2.5), not from zero.
+- "Fire share" is how much fire-related features push PM2.5 above today's level, as a share of the
+  forecast. It leaves out smoke already in today's reading, and it is a model estimate, not a measured
+  source apportionment. Say so when asked how much comes from fires.
 - Health advice stays general (limit outdoor exertion, N95 masks, keep windows closed during peaks);
   suggest a doctor for anyone with asthma, heart or lung conditions.
 - Answer in 2-5 short sentences, in the user's language (English or Hindi/Hinglish).
@@ -81,7 +83,7 @@ def get_explanation(city: str, horizon: int = 1) -> str:
         return json.dumps({"error": "no forecast for that city/horizon"})
     e = f["explanation"]
     return json.dumps({"city": key, "target_date": f["target_date"], "prediction": e["prediction"],
-                       "typical_value": e["base_value"], "groups": e["groups"],
+                       "starting_value_about_today": e["base_value"], "groups": e["groups"],
                        "top_features": e["features"][:6], "fire_share": e["fire_share"]})
 
 

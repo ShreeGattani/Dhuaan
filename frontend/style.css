@@ -61,6 +61,7 @@ select, input[type=email], .ask input {
 }
 .map-wrap { grid-area: map; position: relative; min-height: 420px; }
 #map { position: absolute; inset: 0; background: var(--haze); }
+.basemap { filter: grayscale(1) contrast(0.75) brightness(1.15); }
 .leaflet-container { font: 13px var(--body); }
 .legend {
   position: absolute; left: 12px; bottom: 12px; z-index: 500;

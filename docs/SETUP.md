@@ -41,17 +41,9 @@ Commit `config/stations.json`: the Lambda image needs it.
 python -m dhuaan.cli fetch-history
 ```
 
-This downloads October–December for 2022–2026 (fires, wind grid, city weather, PM2.5). Expect 20–60 minutes; most of the time goes on PM2.5 station files. It resumes where it stopped if you run it again.
+This downloads October–December for 2021–2026 (fires, wind grid, city weather, PM2.5). Expect 20–60 minutes; most of the time goes on PM2.5 station files. It resumes where it stopped if you run it again.
 
-**Short on time?** Start with three seasons:
-
-```bash
-HISTORY_SEASONS=2024,2025,2026 python -m dhuaan.cli fetch-history
-```
-
-(On Windows PowerShell: `$env:HISTORY_SEASONS="2024,2025,2026"` first.) Use the same `HISTORY_SEASONS` for steps 4 and 5. With 2024–2026 the model trains on 2024, is tested on 2025 and replays 2026.
-
-If Open-Meteo returns errors for 2022 (pressure-level winds may be missing that far back), drop 2022.
+**Short on time?** Use `HISTORY_SEASONS=2021,2022,2025,2026` for steps 3, 4 and 5 (on Windows PowerShell: `$env:HISTORY_SEASONS="2021,2022,2025,2026"` first). Keep 2021: it is the only training season with good PM2.5 coverage in all six cities, because OpenAQ has almost no CPCB data from late 2022 to early 2025.
 
 Check: `data/raw/` has `fires`, `wind`, `cityweather` and `pm25` folders for each season.
 

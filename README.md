@@ -4,7 +4,7 @@
 
 Dhuaan traces the smog over North Indian cities back to the farm fires it passed, forecasts PM2.5 24 and 48 hours ahead, and explains every forecast with SHAP. Built for the WeMakeDevs × AWS Winter Hacks.
 
-<!-- Add a GIF of the Time Machine here: docs/figures/time-machine.gif -->
+![Time machine: fires, smoke and air path on 8 November 2026](docs/figures/time-machine.png)
 
 ## The problem
 
@@ -19,21 +19,43 @@ Dhuaan is for a parent or student in Delhi NCR deciding whether tomorrow's schoo
 | Time machine | Fires appear across Punjab, smoke drifts toward Delhi, PM2.5 climbs, day by day | NASA FIRMS fires + forward trajectories on Open-Meteo winds |
 | Trace the air | Where the air over your city was 24, 48 and 72 hours ago, and the fires it passed | Backward trajectories (RK2 on a 925 hPa wind grid) |
 | Forecast | PM2.5 for tomorrow and the day after, with a likely range | XGBoost on fire, weather and recent-pollution features |
-| Why (SHAP) | How much each factor pushed the forecast up or down, and the share linked to fires | TreeSHAP (XGBoost `pred_contribs`; checked against `shap.TreeExplainer`) |
+| Why (SHAP) | How much each factor pushed the forecast up or down, and how much is a push from fires | TreeSHAP (XGBoost `pred_contribs`; checked against `shap.TreeExplainer`) |
 | Accuracy | Forecast vs measured on a winter the model never saw, against two baselines | Held-out season backtest |
 | Ask + alerts | "Is 6 AM okay for a run?", answered from the model's numbers; email alerts | Strands agent on Amazon Bedrock; Amazon SNS |
 
+## Screenshots
+
+| Trace the air | Forecast | Accuracy |
+| --- | --- | --- |
+| ![Trace the air](docs/figures/trace.png) | ![Forecast](docs/figures/forecast.png) | ![Accuracy](docs/figures/accuracy.png) |
+
 ## Results
 
-<!-- Fill in after `python -m dhuaan.cli train` -->
+Held-out winter: **October–December 2025**, trained on 2021–2024 only. 534 city-days across six cities.
 
-Held-out winter: **[TEST SEASON]**, next-day daily-mean PM2.5, [N] city-days.
+**Next-day daily-mean PM2.5 (24 h ahead)**
 
 | Model | MAE (µg/m³) | RMSE | R² | Smog days caught (>120) |
 | --- | --- | --- | --- | --- |
-| Dhuaan (fires + weather) | [ ] | [ ] | [ ] | [ ] |
-| Same model without fire features | [ ] | [ ] | [ ] | [ ] |
-| Tomorrow = today | [ ] | [ ] | [ ] | [ ] |
+| Dhuaan (fires + weather) | 30.0 | **40.9** | **0.73** | **91%** |
+| Same model without fire features | 33.0 | 45.3 | 0.66 | 91% |
+| Tomorrow = today | **29.7** | 43.2 | 0.69 | 88% |
+
+**Two days ahead (48 h)**
+
+| Model | MAE (µg/m³) | RMSE | R² | Smog days caught (>120) |
+| --- | --- | --- | --- | --- |
+| Dhuaan (fires + weather) | 41.7 | **57.8** | **0.45** | 90% |
+| Same model without fire features | 43.9 | 61.2 | 0.39 | **92%** |
+| Tomorrow = today | **40.6** | 59.0 | 0.43 | 83% |
+
+What this shows:
+
+- **Fire data helps.** Adding it cuts the average error by 9.1% at 24 h and 5.0% at 48 h.
+- **Dhuaan does not beat "tomorrow = today" on average error.** It is 1.0% worse at 24 h and 2.7% worse at 48 h. It makes fewer large misses (lower RMSE) and catches more smog days, with slightly more false alarms: 87% of its 24 h smog-day calls were right, against 89%.
+- **A second unseen winter is harder.** On 1 October to 15 December 2026, the same test model had an MAE of 22.4 at 24 h against 20.2 for "tomorrow = today", and 33.3 against 27.0 at 48 h.
+
+The model was revised twice after its first score on 2025: it now predicts the change from today's PM2.5, and missing mixing-height data was filled in. The 2025 results prompted both changes, but each was tested on 2021–2024 before being adopted. The live model is then retrained on all seasons, 2021–2026.
 
 ![SHAP summary](docs/figures/shap_summary_h1.png)
 
@@ -41,7 +63,7 @@ Held-out winter: **[TEST SEASON]**, next-day daily-mean PM2.5, [N] city-days.
 
 ![Architecture](docs/architecture.png)
 
-**Offline (laptop or any machine):** download four or five winters of fires, winds, weather and PM2.5 → trace 72-hour back-trajectories for every city-day → build features → train XGBoost plus two baselines → validate on a held-out winter → export Time Machine files.
+**Offline (laptop or any machine):** download six winters (2021–2026) of fires, winds, weather and PM2.5 → trace 72-hour back-trajectories for every city-day → build features → train XGBoost plus two baselines → validate on a held-out winter → export Time Machine files.
 
 **Live (AWS, every hour):**
 
@@ -63,7 +85,7 @@ Everything is defined in one **AWS SAM** template (`template.yaml`).
 ## Data sources
 
 - Fires: [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) VIIRS active fires (S-NPP, NOAA-20, NOAA-21).
-- Weather and winds: [Open-Meteo](https://open-meteo.com/) historical-forecast and forecast APIs (CC BY 4.0).
+- Weather and winds: [Open-Meteo](https://open-meteo.com/) historical-forecast and forecast APIs, plus ERA5 mixing height for 2021–2023 (CC BY 4.0).
 - PM2.5: CPCB monitoring stations via [OpenAQ](https://openaq.org/), history read from the [OpenAQ archive on AWS](https://registry.opendata.aws/openaq/).
 
 ## Run it yourself
@@ -89,7 +111,8 @@ Tests (no network needed): `python -m pytest -q`
 - **Satellites miss some fires.** Burning has shifted to late afternoon, after the main VIIRS passes, so fire counts are undercounts. They are used as relative signals.
 - **Simplified trajectories.** Single-level (925 hPa) kinematic model: no vertical motion, mixing or deposition.
 - **Sparse sensors.** Forecasts are city-level daily means, not street-level.
-- **SHAP is not causal.** The "share linked to farm fires" is the model's estimated contribution of fire features, not a measured source apportionment. It is cross-checked against the trajectories.
+- **Uneven training data.** OpenAQ has almost no Indian government (CPCB) station data from late 2022 to early 2025, so 2023 and 2024 cover Delhi only, from one station.
+- **SHAP is not causal.** The "push from farm fires" is the model's estimate of how much fires raise PM2.5 above today's level. It leaves out smoke already in today's reading, and it is not a measured source apportionment. It is cross-checked against the trajectories.
 - **Mid-December has few fires.** The Time Machine replays October to December; live smog in late December is driven mostly by trapped air and local sources, which the SHAP view shows.
 
 ## License

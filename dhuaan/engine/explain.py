@@ -62,7 +62,8 @@ def explain_row(features: list[str], contrib: np.ndarray, base: float, values: p
         "prediction": round(float(pred), 1),
         "groups": groups,
         "features": per_feature,
-        # Share of the predicted PM2.5 that the model attributes to fire features.
+        # How much fire features push PM2.5 above the issue day's level, as a share of the forecast.
+        # Smoke already in today's reading is not counted.
         # A model-estimated contribution, not a measured source apportionment.
         "fire_share": round(max(0.0, fire) / pred, 3) if pred > 0 else 0.0,
     }
