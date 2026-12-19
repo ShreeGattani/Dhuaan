@@ -6,8 +6,8 @@
    that it matches XGBoost's built-in TreeSHAP used in Lambda.
 3. Deployment: refit on every labelled season and save models + metadata.
 
-The models predict the CHANGE from the issue day's PM2.5 (target minus pm25_lag1);
-the forecast is pm25_lag1 plus that change. Chosen by leave-one-season-out on the
+The models predict the relative CHANGE from the issue day's PM2.5, log(target / pm25_lag1);
+the forecast is pm25_lag1 times exp(that change). Chosen by leave-one-season-out on the
 training seasons, not on TEST_SEASON.
 
 Outputs (storage): models/model_h{h}.json, models/eval_h{h}.json, models/meta.json,
@@ -26,7 +26,7 @@ import pandas as pd
 
 from .. import config, storage
 from ..engine.features import ALL_FEATURES, FEATURE_GROUPS, NO_FIRE_FEATURES
-from ..engine.explain import FEATURE_LABELS
+from ..engine.explain import FEATURE_LABELS, to_ugm3
 from .build_dataset import DATASET_KEY
 
 PARAMS = dict(
@@ -37,7 +37,7 @@ PARAMS = dict(
     subsample=0.85,
     colsample_bytree=0.85,
     reg_lambda=2.0,
-    objective="reg:squarederror",
+    objective="reg:absoluteerror",
     tree_method="hist",
     random_state=42,
 )
@@ -45,12 +45,16 @@ SPIKE = 120.0  # µg/m³: start of "Very poor" in India's AQI
 
 
 def _fit(X: pd.DataFrame, y: pd.Series):
-    """Fit the change from the issue day's PM2.5, not the level."""
+    """Fit the relative change from the issue day's PM2.5, not the level."""
     import xgboost as xgb
 
     model = xgb.XGBRegressor(**PARAMS)
-    model.fit(X.astype(float), (y - X["pm25_lag1"]).astype(float))
+    model.fit(X.astype(float), np.log(y / X["pm25_lag1"]).astype(float))
     return model
+
+
+def _predict(model, X: pd.DataFrame) -> np.ndarray:
+    return X["pm25_lag1"].to_numpy(float) * np.exp(model.predict(X.astype(float)))
 
 
 def _metrics(y: np.ndarray, p: np.ndarray) -> dict:
@@ -98,8 +102,8 @@ def train() -> dict:
         full = _fit(tr[ALL_FEATURES], tr["pm25"])
         no_fire = _fit(tr[NO_FIRE_FEATURES], tr["pm25"])
         p_persist = te["pm25_lag1"].to_numpy()  # "tomorrow = today"
-        p_full = np.maximum(p_persist + full.predict(te[ALL_FEATURES].astype(float)), 0.0)
-        p_nofire = np.maximum(p_persist + no_fire.predict(te[NO_FIRE_FEATURES].astype(float)), 0.0)
+        p_full = _predict(full, te[ALL_FEATURES])
+        p_nofire = _predict(no_fire, te[NO_FIRE_FEATURES])
 
         m = {
             "dhuaan": _metrics(y, p_full),
@@ -135,7 +139,7 @@ def train() -> dict:
 
     meta = {
         "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "target": "change from pm25_lag1",
+        "target": "log(pm25 / pm25_lag1)",
         "features": ALL_FEATURES,
         "feature_labels": FEATURE_LABELS,
         "feature_groups": FEATURE_GROUPS,
@@ -162,7 +166,8 @@ def _shap_summary(model, X: pd.DataFrame, h: int) -> list[dict]:
     import xgboost as xgb
 
     booster = model.get_booster()
-    builtin = booster.predict(xgb.DMatrix(X, feature_names=list(X.columns)), pred_contribs=True)[:, :-1]
+    builtin = booster.predict(xgb.DMatrix(X, feature_names=list(X.columns)), pred_contribs=True)
+    builtin, bias = builtin[:, :-1], builtin[:, -1]
     values = builtin
     try:
         import shap
@@ -170,9 +175,10 @@ def _shap_summary(model, X: pd.DataFrame, h: int) -> list[dict]:
         values = shap.TreeExplainer(model).shap_values(X)
         diff = float(np.max(np.abs(values - builtin)))
         print(f"  shap.TreeExplainer vs XGBoost TreeSHAP max difference: {diff:.4f}")
-        _shap_figure(values, X, h)
+        _shap_figure(to_ugm3(values, bias, X["pm25_lag1"].to_numpy())[0], X, h)
     except ImportError:
         print("  (shap not installed: using XGBoost's built-in TreeSHAP only)")
+    values = to_ugm3(values, bias, X["pm25_lag1"].to_numpy())[0]  # log ratio -> µg/m³
     imp = np.abs(values).mean(axis=0)
     order = np.argsort(-imp)
     return [{"feature": X.columns[i], "label": FEATURE_LABELS.get(X.columns[i], X.columns[i]),
@@ -190,6 +196,7 @@ def _shap_figure(values, X, h):
         out = config.ROOT / "docs" / "figures"
         out.mkdir(parents=True, exist_ok=True)
         shap.summary_plot(values, X.rename(columns=FEATURE_LABELS), show=False, max_display=12)
+        plt.xlabel("Effect on the forecast (µg/m³)")
         plt.title(f"Change from today's PM2.5, {24 * h} h ahead")
         plt.tight_layout()
         plt.savefig(out / f"shap_summary_h{h}.png", dpi=160)

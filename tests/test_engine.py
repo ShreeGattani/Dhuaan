@@ -11,7 +11,7 @@ import pytest
 
 from dhuaan import config
 from dhuaan.engine import features as F
-from dhuaan.engine.explain import explain_row
+from dhuaan.engine.explain import explain_row, to_ugm3
 from dhuaan.engine.forensics import smoke_trails, trace
 from dhuaan.engine.trajectory import WindField, back_trajectory, trajectories
 from dhuaan.ingest.openaq import city_daily
@@ -149,6 +149,14 @@ def test_explain_row_groups_and_fire_share():
     assert e["groups"][0]["group"] == "Smoke from fires upwind"
     assert e["fire_share"] == pytest.approx(0.3)
     assert e["features"][0]["feature"] == "traj_fire_count"
+
+
+def test_to_ugm3_adds_up():
+    logc = np.array([[0.3, -0.1], [0.0, 0.0], [0.2, -0.2]])
+    c, base, pred = to_ugm3(logc, np.array([0.05, 0.0, 0.1]), np.array([100.0, 80.0, 60.0]))
+    assert np.allclose(base + c.sum(axis=1), pred)
+    assert pred[0] == pytest.approx(100 * np.exp(0.25)) and pred[1] == pytest.approx(80.0)
+    assert c[0, 0] > 0 > c[0, 1] and np.isfinite(c).all()
 
 
 def test_storage_roundtrip(tmp_path, monkeypatch):

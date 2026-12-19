@@ -41,6 +41,20 @@ def tree_shap(booster, X: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     return contribs[:, :-1], contribs[:, -1]
 
 
+def to_ugm3(contribs: np.ndarray, bases: np.ndarray, today: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Convert log-ratio SHAP values to µg/m³. Returns (contributions, base values, predictions).
+
+    The model predicts log(target / today's PM2.5). Each row's total change is split between
+    features in proportion to their log contributions, so base + contributions = prediction.
+    """
+    total = contribs.sum(axis=1)
+    base = today * np.exp(bases)
+    pred = base * np.exp(total)
+    small = np.abs(total) < 1e-6
+    scale = np.where(small, base, (pred - base) / np.where(small, 1.0, total))
+    return contribs * scale[:, None], base, pred
+
+
 def explain_row(features: list[str], contrib: np.ndarray, base: float, values: pd.Series, pred: float) -> dict:
     """Package one prediction's SHAP values for the UI and the agent."""
     per_feature = sorted(

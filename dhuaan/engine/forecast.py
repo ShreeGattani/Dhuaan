@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from .. import config, storage
-from .explain import explain_row, tree_shap
+from .explain import explain_row, to_ugm3, tree_shap
 
 MODEL_PREFIX = "models"
 
@@ -47,17 +47,12 @@ class Forecaster:
 
     def predict(self, rows: pd.DataFrame) -> list[dict]:
         """rows: output of features.build_row (one or more horizons). Returns one dict per row."""
-        import xgboost as xgb
-
         out = []
         for h, group in rows.groupby("horizon"):
             b = self.boosters[int(h)]
             X = group[self.features].astype(float)
-            # The model predicts the change from the issue day's PM2.5, so add that level back.
-            today = X["pm25_lag1"].to_numpy()
-            preds = today + b.predict(xgb.DMatrix(X, feature_names=self.features))
-            contribs, bases = tree_shap(b, X)
-            bases = today + bases
+            # The model predicts log(target / issue day's PM2.5); convert back to µg/m³.
+            contribs, bases, preds = to_ugm3(*tree_shap(b, X), X["pm25_lag1"].to_numpy())
             q = self.meta["residual_quantiles"][str(int(h))]
             for i, (idx, row) in enumerate(group.iterrows()):
                 pred = float(max(preds[i], 0.0))

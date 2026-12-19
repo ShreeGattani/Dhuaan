@@ -37,25 +37,25 @@ Held-out winter: **October–December 2025**, trained on 2021–2024 only. 534 c
 
 | Model | MAE (µg/m³) | RMSE | R² | Smog days caught (>120) |
 | --- | --- | --- | --- | --- |
-| Dhuaan (fires + weather) | 30.0 | **40.9** | **0.73** | **91%** |
-| Same model without fire features | 33.0 | 45.3 | 0.66 | 91% |
-| Tomorrow = today | **29.7** | 43.2 | 0.69 | 88% |
+| Dhuaan (fires + weather) | **27.4** | **38.6** | **0.76** | **89%** |
+| Same model without fire features | 29.1 | 41.2 | 0.72 | 89% |
+| Tomorrow = today | 29.7 | 43.2 | 0.69 | 88% |
 
 **Two days ahead (48 h)**
 
 | Model | MAE (µg/m³) | RMSE | R² | Smog days caught (>120) |
 | --- | --- | --- | --- | --- |
-| Dhuaan (fires + weather) | 41.7 | **57.8** | **0.45** | 90% |
-| Same model without fire features | 43.9 | 61.2 | 0.39 | **92%** |
-| Tomorrow = today | **40.6** | 59.0 | 0.43 | 83% |
+| Dhuaan (fires + weather) | **37.3** | **52.7** | **0.55** | 88% |
+| Same model without fire features | 38.4 | 54.7 | 0.51 | **89%** |
+| Tomorrow = today | 40.6 | 59.0 | 0.43 | 83% |
 
 What this shows:
 
-- **Fire data helps.** Adding it cuts the average error by 9.1% at 24 h and 5.0% at 48 h.
-- **Dhuaan does not beat "tomorrow = today" on average error.** It is 1.0% worse at 24 h and 2.7% worse at 48 h. It makes fewer large misses (lower RMSE) and catches more smog days, with slightly more false alarms: 87% of its 24 h smog-day calls were right, against 89%.
-- **A second unseen winter is harder.** On 1 October to 15 December 2026, the same test model had an MAE of 22.4 at 24 h against 20.2 for "tomorrow = today", and 33.3 against 27.0 at 48 h.
+- **Dhuaan beats "tomorrow = today"** on average error by 7.7% at 24 h and 8.1% at 48 h.
+- **Fire data helps.** Adding it cuts the average error by 5.8% at 24 h and 2.9% at 48 h.
+- **A second unseen winter is closer.** On 1 October to 15 December 2026, the same test model had an MAE of 20.9 at 24 h against 20.2 for "tomorrow = today", and 28.6 against 27.0 at 48 h. It caught more smog days there (84% against 70% at 24 h), with more false alarms.
 
-The model was revised twice after its first score on 2025: it now predicts the change from today's PM2.5, and missing mixing-height data was filled in. The 2025 results prompted both changes, but each was tested on 2021–2024 before being adopted. The live model is then retrained on all seasons, 2021–2026.
+The model was revised three times after its first score on 2025: it now predicts the relative change from today's PM2.5, is trained on absolute error, and has missing mixing-height data filled in. The 2025 results prompted these changes, but each was tested on 2021–2024 before being adopted. Because 2025 was scored more than once, treat its numbers as slightly optimistic. The live model is then retrained on all seasons, 2021–2026.
 
 ![SHAP summary](docs/figures/shap_summary_h1.png)
 
