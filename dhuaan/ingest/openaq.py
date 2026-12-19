@@ -52,8 +52,10 @@ def _km(lat1, lon1, lat2, lon2) -> float:
 
 
 def discover_stations(cities: dict, radius_m: int = 20_000, min_first_year: int = 2023,
-                      max_stations: int = 8) -> dict:
-    """For each city, the nearest PM2.5 stations (within radius) with long enough history."""
+                      max_stations: int = 8, max_stale_days: int = 30) -> dict:
+    """For each city, the nearest PM2.5 stations (within radius) with long enough history
+    that are still reporting."""
+    cutoff = (date.today() - timedelta(days=max_stale_days)).isoformat()
     out = {}
     for key, c in cities.items():
         data = _api(
@@ -65,7 +67,7 @@ def discover_stations(cities: dict, radius_m: int = 20_000, min_first_year: int 
         for loc in data.get("results", []):
             first = (loc.get("datetimeFirst") or {}).get("utc") or ""
             last = (loc.get("datetimeLast") or {}).get("utc") or ""
-            if not first or int(first[:4]) > min_first_year or not last:
+            if not first or int(first[:4]) > min_first_year or last[:10] < cutoff:
                 continue
             sensor = next(
                 (s for s in loc.get("sensors", []) if (s.get("parameter") or {}).get("name") == "pm25"),

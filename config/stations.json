@@ -1,0 +1,334 @@
+{
+  "delhi": [
+    {
+      "location_id": 6358,
+      "sensor_id": 12234778,
+      "name": "Mandir Marg, New Delhi - DPCC",
+      "km": 2.6,
+      "first": "2018-08-10",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 6929,
+      "sensor_id": 12235047,
+      "name": "Major Dhyan Chand National Stadium, Delhi - DPCC",
+      "km": 2.8,
+      "first": "2018-08-10",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 8118,
+      "sensor_id": 23534,
+      "name": "New Delhi",
+      "km": 2.9,
+      "first": "2016-11-09",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 5634,
+      "sensor_id": 12234714,
+      "name": "Lodhi Road, New Delhi - IMD",
+      "km": 3.0,
+      "first": "2018-03-09",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 11607,
+      "sensor_id": 12236376,
+      "name": "Lodhi Road, Delhi - IITM",
+      "km": 3.1,
+      "first": "2020-11-13",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 5613,
+      "sensor_id": 12234753,
+      "name": "ITO, New Delhi - CPCB",
+      "km": 3.5,
+      "first": "2018-03-09",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 6957,
+      "sensor_id": 12235038,
+      "name": "Jawaharlal Nehru Stadium, Delhi - DPCC",
+      "km": 4.5,
+      "first": "2018-08-10",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 11603,
+      "sensor_id": 12236361,
+      "name": "Chandni Chowk, Delhi - IITM",
+      "km": 5.1,
+      "first": "2020-11-13",
+      "last": "2026-12-19"
+    }
+  ],
+  "noida": [
+    {
+      "location_id": 6986,
+      "sensor_id": 12235935,
+      "name": "Knowledge Park - V, Greater Noida - UPPCB",
+      "km": 6.6,
+      "first": "2019-06-28",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 6980,
+      "sensor_id": 12235951,
+      "name": "Sector-1, Noida - UPPCB",
+      "km": 9.0,
+      "first": "2019-06-28",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 6978,
+      "sensor_id": 12235196,
+      "name": "Knowledge Park - III, Greater Noida - UPPCB",
+      "km": 11.3,
+      "first": "2018-08-10",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 5627,
+      "sensor_id": 12234678,
+      "name": "CRRI Mathura Road, New Delhi - IMD",
+      "km": 11.6,
+      "first": "2018-03-09",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 8239,
+      "sensor_id": 12235074,
+      "name": "Okhla Phase-2, Delhi - DPCC",
+      "km": 11.7,
+      "first": "2018-08-22",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 6924,
+      "sensor_id": 12235779,
+      "name": "Indirapuram, Ghaziabad - UPPCB",
+      "km": 12.7,
+      "first": "2019-04-27",
+      "last": "2026-12-15"
+    },
+    {
+      "location_id": 6934,
+      "sensor_id": 12235011,
+      "name": "Dr. Karni Singh Shooting Range, Delhi - DPCC",
+      "km": 13.0,
+      "first": "2018-08-10",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 6960,
+      "sensor_id": 12235101,
+      "name": "Patparganj, Delhi - DPCC",
+      "km": 14.1,
+      "first": "2018-08-10",
+      "last": "2026-12-19"
+    }
+  ],
+  "ghaziabad": [
+    {
+      "location_id": 10919,
+      "sensor_id": 12235770,
+      "name": "Sanjay Nagar, Ghaziabad - UPPCB",
+      "km": 1.8,
+      "first": "2019-04-27",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 5665,
+      "sensor_id": 12235160,
+      "name": "Vasundhara, Ghaziabad - UPPCB",
+      "km": 9.5,
+      "first": "2018-03-09",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 6924,
+      "sensor_id": 12235779,
+      "name": "Indirapuram, Ghaziabad - UPPCB",
+      "km": 9.7,
+      "first": "2019-04-27",
+      "last": "2026-12-15"
+    },
+    {
+      "location_id": 6986,
+      "sensor_id": 12235935,
+      "name": "Knowledge Park - V, Greater Noida - UPPCB",
+      "km": 12.5,
+      "first": "2019-06-28",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 6938,
+      "sensor_id": 12235133,
+      "name": "Vivek Vihar, Delhi - DPCC",
+      "km": 13.5,
+      "first": "2018-12-15",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 235,
+      "sensor_id": 12235610,
+      "name": "Anand Vihar, New Delhi - DPCC",
+      "km": 13.7,
+      "first": "2016-02-05",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 6359,
+      "sensor_id": 12234735,
+      "name": "IHBAS, Dilshad Garden,New Delhi - CPCB",
+      "km": 14.8,
+      "first": "2018-04-28",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 6980,
+      "sensor_id": 12235951,
+      "name": "Sector-1, Noida - UPPCB",
+      "km": 15.7,
+      "first": "2019-06-28",
+      "last": "2026-12-19"
+    }
+  ],
+  "gurugram": [
+    {
+      "location_id": 301,
+      "sensor_id": 14258988,
+      "name": "Vikas Sadan, Gurugram - HSPCB",
+      "km": 1.0,
+      "first": "2016-03-25",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 10825,
+      "sensor_id": 12236259,
+      "name": "Sector-51, Gurugram - HSPCB",
+      "km": 5.7,
+      "first": "2020-03-11",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 5570,
+      "sensor_id": 12234708,
+      "name": "Aya Nagar, New Delhi - IMD",
+      "km": 10.4,
+      "first": "2018-03-09",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 10900,
+      "sensor_id": 12236251,
+      "name": "Teri Gram, Gurugram - HSPCB",
+      "km": 12.3,
+      "first": "2020-03-30",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 10921,
+      "sensor_id": 12235707,
+      "name": "NISE Gwal Pahari, Gurugram - IMD",
+      "km": 12.7,
+      "first": "2018-11-16",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 6931,
+      "sensor_id": 12235020,
+      "name": "Dwarka-Sector 8, Delhi - DPCC",
+      "km": 13.2,
+      "first": "2018-08-10",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 6953,
+      "sensor_id": 14250045,
+      "name": "Sector-2 IMT, Manesar - HSPCB",
+      "km": 14.1,
+      "first": "2019-01-02",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 10488,
+      "sensor_id": 12235065,
+      "name": "Najafgarh, Delhi - DPCC",
+      "km": 15.3,
+      "first": "2018-12-15",
+      "last": "2026-12-19"
+    }
+  ],
+  "chandigarh": [
+    {
+      "location_id": 233415,
+      "sensor_id": 12236806,
+      "name": "Sector 22, Chandigarh - CPCC",
+      "km": 0.4,
+      "first": "2021-08-25",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 278418,
+      "sensor_id": 12237008,
+      "name": "Sector-53, Chandigarh - CPCC",
+      "km": 4.2,
+      "first": "2022-01-31",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 2583,
+      "sensor_id": 12328443,
+      "name": "Sector-6, Panchkula - HSPCB",
+      "km": 7.7,
+      "first": "2016-03-21",
+      "last": "2026-12-19"
+    }
+  ],
+  "lucknow": [
+    {
+      "location_id": 5659,
+      "sensor_id": 12235522,
+      "name": "Lalbagh, Lucknow - CPCB",
+      "km": 1.0,
+      "first": "2018-03-09",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 2456,
+      "sensor_id": 12235574,
+      "name": "Talkatora District Industries Center, Lucknow - CPCB",
+      "km": 5.6,
+      "first": "2016-03-21",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 7140,
+      "sensor_id": 12235985,
+      "name": "Gomti Nagar, Lucknow - UPPCB",
+      "km": 6.3,
+      "first": "2019-08-07",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 229404,
+      "sensor_id": 12236630,
+      "name": "Kukrail Picnic Spot-1, Lucknow - UPPCB",
+      "km": 7.8,
+      "first": "2021-07-12",
+      "last": "2026-12-19"
+    },
+    {
+      "location_id": 227386,
+      "sensor_id": 12236621,
+      "name": "B R Ambedkar University, Lucknow - UPPCB",
+      "km": 9.1,
+      "first": "2021-06-02",
+      "last": "2026-12-19"
+    }
+  ]
+}
