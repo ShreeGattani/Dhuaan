@@ -1,0 +1,8 @@
+{
+  "delhi":      {"name": "Delhi",      "lat": 28.6139, "lon": 77.2090},
+  "noida":      {"name": "Noida",      "lat": 28.5355, "lon": 77.3910},
+  "ghaziabad":  {"name": "Ghaziabad",  "lat": 28.6692, "lon": 77.4538},
+  "gurugram":   {"name": "Gurugram",   "lat": 28.4595, "lon": 77.0266},
+  "chandigarh": {"name": "Chandigarh", "lat": 30.7333, "lon": 76.7794},
+  "lucknow":    {"name": "Lucknow",    "lat": 26.8467, "lon": 80.9462}
+}

@@ -1,0 +1,23 @@
+# secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# downloaded and generated data (large; lives in S3)
+data/
+frontend/data/*
+!frontend/data/.gitkeep
+
+# SAM
+.aws-sam/
+samconfig.toml
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

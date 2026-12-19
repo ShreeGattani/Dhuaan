@@ -1,0 +1,184 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Dhuaan - trace, forecast and explain North India's winter smog
+
+Parameters:
+  FirmsMapKey:
+    Type: String
+    NoEcho: true
+    Description: NASA FIRMS MAP_KEY
+  OpenAqApiKey:
+    Type: String
+    NoEcho: true
+    Description: OpenAQ v3 API key
+  BedrockModelId:
+    Type: String
+    Default: apac.amazon.nova-lite-v1:0
+    Description: Bedrock model or inference profile ID used by the Strands agent
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: Website origin allowed to call the API (set to your Amplify URL after deploying)
+
+Globals:
+  Function:
+    PackageType: Image
+    Architectures: [x86_64]
+    MemorySize: 1024
+    Timeout: 60
+    Environment:
+      Variables:
+        DATA_BUCKET: !Ref DataBucket
+        TABLE_NAME: !Ref ForecastTable
+        TOPIC_ARN: !Ref AlertTopic
+        FIRMS_MAP_KEY: !Ref FirmsMapKey
+        OPENAQ_API_KEY: !Ref OpenAqApiKey
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+        MPLCONFIGDIR: /tmp
+
+Resources:
+  # ---------- storage ----------
+  DataBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-live-raw
+            Status: Enabled
+            Prefix: live/raw/
+            ExpirationInDays: 7
+
+  ForecastTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: city, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: city, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: Dhuaan smog alerts
+
+  # ---------- API ----------
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type]
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+
+  # ---------- functions (one container image, different handlers) ----------
+  IngestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Hourly - fetch fires (FIRMS), weather (Open-Meteo), PM2.5 (OpenAQ) into S3
+      Timeout: 300
+      ImageConfig:
+        Command: ["dhuaan.handlers.ingest_handler.handler"]
+      Policies:
+        - S3CrudPolicy: { BucketName: !Ref DataBucket }
+      Events:
+        Hourly:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(5 * * * ? *)
+    Metadata:
+      DockerTag: python3.12-v1
+      DockerContext: .
+      Dockerfile: Dockerfile
+
+  ForecastFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Hourly - trajectories, XGBoost forecast, TreeSHAP, publish JSON + DynamoDB
+      Timeout: 300
+      MemorySize: 2048
+      ImageConfig:
+        Command: ["dhuaan.handlers.forecast_handler.handler"]
+      Policies:
+        - S3CrudPolicy: { BucketName: !Ref DataBucket }
+        - DynamoDBCrudPolicy: { TableName: !Ref ForecastTable }
+      Events:
+        Hourly:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(20 * * * ? *)
+    Metadata:
+      DockerTag: python3.12-v1
+      DockerContext: .
+      Dockerfile: Dockerfile
+
+  AlertFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Daily 18:30 IST - SNS smog alerts for tomorrow
+      ImageConfig:
+        Command: ["dhuaan.handlers.alert_handler.handler"]
+      Policies:
+        - S3ReadPolicy: { BucketName: !Ref DataBucket }
+        - SNSPublishMessagePolicy: { TopicName: !GetAtt AlertTopic.TopicName }
+      Events:
+        Daily:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(0 13 * * ? *)
+    Metadata:
+      DockerTag: python3.12-v1
+      DockerContext: .
+      Dockerfile: Dockerfile
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: REST API - site data, alert subscriptions, Ask Dhuaan (Strands agent on Bedrock)
+      Timeout: 29
+      ImageConfig:
+        Command: ["dhuaan.handlers.api_handler.handler"]
+      Policies:
+        - S3ReadPolicy: { BucketName: !Ref DataBucket }
+        - Statement:
+            - Effect: Allow
+              Action: [sns:Subscribe]
+              Resource: !Ref AlertTopic
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource: "*"
+      Events:
+        Data:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: GET, Path: "/data/{proxy+}" }
+        Subscribe:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /subscribe }
+        Ask:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Method: POST, Path: /ask }
+    Metadata:
+      DockerTag: python3.12-v1
+      DockerContext: .
+      Dockerfile: Dockerfile
+
+Outputs:
+  ApiUrl:
+    Description: Put this in frontend/config.js as API_BASE
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  DataBucketName:
+    Value: !Ref DataBucket
+  ForecastTableName:
+    Value: !Ref ForecastTable
+  AlertTopicArn:
+    Value: !Ref AlertTopic

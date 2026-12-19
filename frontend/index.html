@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dhuaan · where your winter air comes from</title>
+  <meta name="description" content="Trace North India's winter smog to the fires it came from, forecast PM2.5 48 hours ahead, and see why.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="#" aria-label="Dhuaan home">
+      <span class="brand-hi" lang="hi">धुआँ</span>
+      <span class="brand-en">Dhuaan</span>
+    </a>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" data-view="replay" aria-selected="true">Time machine</button>
+      <button role="tab" data-view="trace" aria-selected="false">Trace the air</button>
+      <button role="tab" data-view="forecast" aria-selected="false">Forecast</button>
+      <button role="tab" data-view="accuracy" aria-selected="false">Accuracy</button>
+      <button role="tab" data-view="ask" aria-selected="false">Ask</button>
+    </nav>
+    <label class="city-pick">
+      <span>City</span>
+      <select id="city"></select>
+    </label>
+  </header>
+
+  <main class="stage">
+    <section class="map-wrap" aria-label="Map of North India">
+      <div id="map"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <aside class="panel" id="panel" aria-live="polite">
+      <!-- replay -->
+      <div class="view" data-view="replay">
+        <p class="date-big" id="r-date">Loading…</p>
+        <div class="readings" id="r-readings"></div>
+        <h2>Why the model expected this</h2>
+        <p class="note" id="r-why-note"></p>
+        <div class="chart-box short"><canvas id="r-why"></canvas></div>
+        <h2>This winter in <span class="cityname"></span></h2>
+        <div class="chart-box"><canvas id="r-season"></canvas></div>
+      </div>
+
+      <!-- trace -->
+      <div class="view" data-view="trace" hidden>
+        <p class="lede" id="t-lede"></p>
+        <dl class="facts" id="t-facts"></dl>
+        <h2>Biggest fires the air passed</h2>
+        <ol class="fire-list" id="t-fires"></ol>
+        <p class="note">The path is traced backwards hour by hour on 925 hPa winds (about 800 m up). A fire counts if it burned within 50 km of the path in the 24 hours before the air passed.</p>
+      </div>
+
+      <!-- forecast -->
+      <div class="view" data-view="forecast" hidden>
+        <p class="note" id="f-issued"></p>
+        <div class="days" id="f-days"></div>
+        <h2>Why tomorrow looks like this</h2>
+        <p class="note">Each bar is how much a factor pushes tomorrow's PM2.5 above or below a typical winter day (SHAP values from the forecast model).</p>
+        <div class="chart-box"><canvas id="f-why"></canvas></div>
+        <h2>Get an alert</h2>
+        <form id="sub" class="sub">
+          <label>Email <input type="email" name="email" required autocomplete="email"></label>
+          <label>Warn me above
+            <select name="threshold">
+              <option value="120">120 µg/m³ (Very poor)</option>
+              <option value="250">250 µg/m³ (Severe)</option>
+              <option value="90">90 µg/m³ (Poor)</option>
+            </select>
+          </label>
+          <button type="submit">Subscribe to alerts</button>
+          <p class="note" id="sub-msg"></p>
+        </form>
+      </div>
+
+      <!-- accuracy -->
+      <div class="view" data-view="accuracy" hidden>
+        <p class="lede" id="a-lede"></p>
+        <table class="metrics" id="a-table"></table>
+        <h2>Forecast vs measured, <span class="cityname"></span></h2>
+        <div class="chart-box"><canvas id="a-series"></canvas></div>
+        <h2>What the model relies on most</h2>
+        <div class="chart-box tall"><canvas id="a-shap"></canvas></div>
+      </div>
+
+      <!-- ask -->
+      <div class="view" data-view="ask" hidden>
+        <div class="chat" id="chat">
+          <p class="bubble bot">Ask about tomorrow's air in your city. I answer only from the forecast, its explanation and the air-path trace.</p>
+        </div>
+        <div class="suggest" id="suggest">
+          <button type="button">Is 6 AM tomorrow okay for a run?</button>
+          <button type="button">Why is the air so bad right now?</button>
+          <button type="button">How much of it is from farm fires?</button>
+        </div>
+        <form id="ask" class="ask">
+          <label class="sr" for="q">Your question</label>
+          <input id="q" name="q" maxlength="500" placeholder="Type a question" autocomplete="off">
+          <button type="submit">Ask</button>
+        </form>
+      </div>
+    </aside>
+
+    <section class="timeline" id="timeline" aria-label="Time machine controls">
+      <button id="play" class="play" aria-label="Play">▶</button>
+      <input id="slider" type="range" min="0" max="0" value="0" aria-label="Day">
+      <span class="tl-range" id="tl-range"></span>
+    </section>
+  </main>
+
+  <footer class="foot">
+    Fires: NASA FIRMS (VIIRS). Weather: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0).
+    PM2.5: CPCB stations via OpenAQ, read from the Registry of Open Data on AWS.
+    Trajectories are a simplified single-level model; fire shares are model estimates, not measurements.
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

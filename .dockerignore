@@ -1,0 +1,12 @@
+data
+frontend
+docs
+tests
+notebooks
+.aws-sam
+.venv
+venv
+.env
+**/__pycache__
+*.pyc
+.git

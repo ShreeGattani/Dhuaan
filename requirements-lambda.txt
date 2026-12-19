@@ -1,0 +1,9 @@
+# Packages baked into the Lambda container image (boto3 is already in the base image).
+# xgboost-cpu is the small CPU-only build of XGBoost; SHAP values come from its
+# built-in TreeSHAP (pred_contribs), so the shap library is not needed here.
+pandas>=2.1
+numpy>=1.26
+requests>=2.31
+pyarrow>=15
+xgboost-cpu>=2.1
+strands-agents>=1.0
