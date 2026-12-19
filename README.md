@@ -2,6 +2,8 @@
 
 **See where your winter air came from. Know what's coming.**
 
+**Live site: https://dhuaan.amplify.app**
+
 Dhuaan traces the smog over North Indian cities back to the farm fires it passed, forecasts PM2.5 24 and 48 hours ahead, and explains every forecast with SHAP. Built for the WeMakeDevs × AWS Winter Hacks.
 
 ![Time machine: fires, smoke and air path on 8 November 2026](docs/figures/time-machine.png)
