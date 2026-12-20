@@ -18,11 +18,11 @@
       <span class="brand-en">Dhuaan</span>
     </a>
     <nav class="tabs" role="tablist" aria-label="Views">
-      <button role="tab" data-view="replay" aria-selected="true">Time machine</button>
+      <button role="tab" data-view="forecast" aria-selected="true">Forecast</button>
       <button role="tab" data-view="trace" aria-selected="false">Trace the air</button>
-      <button role="tab" data-view="forecast" aria-selected="false">Forecast</button>
+      <button role="tab" data-view="replay" aria-selected="false">Time machine</button>
       <button role="tab" data-view="accuracy" aria-selected="false">Accuracy</button>
-      <button role="tab" data-view="ask" aria-selected="false">Ask</button>
+      <button role="tab" data-view="ask" aria-selected="false">Ask AI</button>
     </nav>
     <label class="city-pick">
       <span>City</span>
@@ -38,7 +38,7 @@
 
     <aside class="panel" id="panel" aria-live="polite">
       <!-- replay -->
-      <div class="view" data-view="replay">
+      <div class="view" data-view="replay" hidden>
         <p class="date-big" id="r-date">Loading…</p>
         <div class="readings" id="r-readings"></div>
         <h2>Why the model expected this</h2>
@@ -58,8 +58,8 @@
       </div>
 
       <!-- forecast -->
-      <div class="view" data-view="forecast" hidden>
-        <p class="note" id="f-issued"></p>
+      <div class="view" data-view="forecast">
+        <p class="note" id="f-issued">Loading…</p>
         <div class="days" id="f-days"></div>
         <p class="note">AQI uses India's official scale for PM2.5 only. The official AQI also counts other pollutants, so it can be higher.</p>
         <h2>Why tomorrow looks like this</h2>
@@ -109,7 +109,7 @@
       </div>
     </aside>
 
-    <section class="timeline" id="timeline" aria-label="Time machine controls">
+    <section class="timeline" id="timeline" aria-label="Time machine controls" hidden>
       <button id="play" class="play" aria-label="Play">▶</button>
       <input id="slider" type="range" min="0" max="0" value="0" aria-label="Day">
       <span class="tl-range" id="tl-range"></span>

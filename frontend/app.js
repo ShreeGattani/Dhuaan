@@ -37,7 +37,7 @@
     return r.json();
   }
 
-  const state = { view: "replay", city: "delhi", meta: null, series: null, validation: null,
+  const state = { view: "forecast", city: "delhi", meta: null, series: null, validation: null,
                   latest: null, dayIndex: 0, day: null, playing: null, charts: {} };
 
   // ---------------- map ----------------
@@ -463,6 +463,7 @@
     try {
       state.meta = await getJSON("meta.json");
     } catch (e) {
+      setView("replay");
       $("r-date").textContent = "No data yet";
       $("r-readings").innerHTML = `<p class="note">Run <code>python -m dhuaan.cli export</code> to create the website data, then reload.</p>`;
       return;
