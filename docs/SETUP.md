@@ -95,6 +95,8 @@ When `--guided` asks, paste your FirmsMapKey and OpenAqApiKey, and keep the othe
 
 **Bedrock model:** in the Bedrock console (ap-south-1), open **Model catalog** and check that Amazon Nova Lite is available. If the console asks you to enable access, do so. If Nova Lite isn't available in your region, copy the ID of the inference profile it shows and pass it as `BedrockModelId`.
 
+**No Bedrock access?** New AWS accounts may be refused. Pass a Google Gemini key as `GeminiApiKey` and the same Strands agent uses Gemini instead.
+
 After the deploy, note the outputs **ApiUrl** and **DataBucketName**, then:
 
 ```bash

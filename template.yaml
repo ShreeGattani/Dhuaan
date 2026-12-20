@@ -15,6 +15,11 @@ Parameters:
     Type: String
     Default: apac.amazon.nova-lite-v1:0
     Description: Bedrock model or inference profile ID used by the Strands agent
+  GeminiApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Optional Google Gemini API key. If set, the Strands agent uses Gemini instead of Bedrock
   AllowedOrigin:
     Type: String
     Default: "*"
@@ -147,8 +152,11 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       PackageType: Image
-      Description: REST API - site data, alert subscriptions, Ask Dhuaan (Strands agent on Bedrock)
+      Description: REST API - site data, alert subscriptions, Ask Dhuaan (Strands agent)
       Timeout: 29
+      Environment:
+        Variables:
+          GEMINI_API_KEY: !Ref GeminiApiKey
       ImageConfig:
         Command: ["dhuaan.handlers.api_handler.handler"]
       Policies:

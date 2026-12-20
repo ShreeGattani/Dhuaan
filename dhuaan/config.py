@@ -25,6 +25,8 @@ DATA_DIR = Path(os.getenv("DATA_DIR", str(ROOT / "data")))
 TABLE_NAME = os.getenv("TABLE_NAME", "")
 TOPIC_ARN = os.getenv("TOPIC_ARN", "")
 BEDROCK_MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "apac.amazon.nova-lite-v1:0")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")    # if set, Ask uses Gemini instead of Bedrock
+GEMINI_MODEL_ID = os.getenv("GEMINI_MODEL_ID", "gemini-3.5-flash-lite")
 AWS_REGION = os.getenv("AWS_REGION", os.getenv("AWS_DEFAULT_REGION", "ap-south-1"))
 
 # --- Geography ---------------------------------------------------------------

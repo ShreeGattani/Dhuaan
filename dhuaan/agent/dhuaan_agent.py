@@ -112,9 +112,17 @@ def get_model_accuracy() -> str:
 
 @lru_cache(maxsize=1)
 def _agent() -> Agent:
-    model = BedrockModel(model_id=config.BEDROCK_MODEL_ID, region_name=config.AWS_REGION,
-                         temperature=0.2, max_tokens=600)
-    return Agent(model=model, system_prompt=SYSTEM_PROMPT, callback_handler=None,
+    if config.GEMINI_API_KEY:
+        from strands.models.gemini import GeminiModel
+
+        model = GeminiModel(client_args={"api_key": config.GEMINI_API_KEY, "http_options": {"timeout": 10_000}},
+                            model_id=config.GEMINI_MODEL_ID,
+                            params={"temperature": 0.2, "max_output_tokens": 1500})
+    else:
+        model = BedrockModel(model_id=config.BEDROCK_MODEL_ID, region_name=config.AWS_REGION,
+                             temperature=0.2, max_tokens=600)
+    # No retries: the API has 29 s to answer, and the handler falls back to the plain forecast.
+    return Agent(model=model, system_prompt=SYSTEM_PROMPT, callback_handler=None, retry_strategy=None,
                  tools=[list_cities, get_forecast, get_explanation, trace_air, get_model_accuracy])
 
 

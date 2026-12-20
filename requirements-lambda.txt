@@ -6,4 +6,4 @@ numpy>=1.26
 requests>=2.31
 pyarrow>=15
 xgboost-cpu>=2.1
-strands-agents>=1.0
+strands-agents[gemini]>=1.0

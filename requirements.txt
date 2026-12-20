@@ -8,5 +8,5 @@ shap>=0.45
 matplotlib>=3.8
 boto3>=1.34
 python-dotenv>=1.0
-strands-agents>=1.0
+strands-agents[gemini]>=1.0
 pytest>=8.0

@@ -23,7 +23,7 @@ Dhuaan is for a parent or student in Delhi NCR deciding whether tomorrow's schoo
 | Forecast | PM2.5 for tomorrow and the day after, with a likely range | XGBoost on fire, weather and recent-pollution features |
 | Why (SHAP) | How much each factor pushed the forecast up or down, and how much is a push from fires | TreeSHAP (XGBoost `pred_contribs`; checked against `shap.TreeExplainer`) |
 | Accuracy | Forecast vs measured on a winter the model never saw, against two baselines | Held-out season backtest |
-| Ask + alerts | "Is 6 AM okay for a run?", answered from the model's numbers; email alerts | Strands agent on Amazon Bedrock; Amazon SNS |
+| Ask + alerts | "Is 6 AM okay for a run?", answered from the model's numbers; email alerts | Strands agent using Google Gemini (Amazon Bedrock also supported); Amazon SNS |
 
 ## Screenshots
 
@@ -71,7 +71,7 @@ The model was revised three times after its first score on 2025: it now predicts
 
 1. **EventBridge** triggers the ingest **Lambda**, which pulls the latest FIRMS fires, Open-Meteo forecast and OpenAQ readings into **S3**.
 2. EventBridge triggers the forecast Lambda (a container image from **ECR** with XGBoost). It traces trajectories, builds features, forecasts +24 h/+48 h, computes TreeSHAP, and writes JSON to S3 and a record to **DynamoDB**.
-3. **API Gateway** + Lambda serve the data to the website on **Amplify**, take alert sign-ups (**SNS** email subscriptions with per-user filter policies) and answer questions through a **Strands Agents** agent running on **Amazon Bedrock**.
+3. **API Gateway** + Lambda serve the data to the website on **Amplify**, take alert sign-ups (**SNS** email subscriptions with per-user filter policies) and answer questions through a **Strands Agents** agent running on Lambda, with Google Gemini as the language model.
 4. A daily EventBridge rule sends SNS alerts at 18:30 IST when tomorrow is forecast "Poor" or worse.
 
 Everything is defined in one **AWS SAM** template (`template.yaml`).
@@ -82,7 +82,7 @@ Everything is defined in one **AWS SAM** template (`template.yaml`).
 - **Strands Agents**: the Ask Dhuaan agent, with tools for forecast, SHAP explanation, air trace and accuracy. It answers only from those numbers.
 - **AWS SAM CLI**: infrastructure as code for every function, schedule, table, topic and API.
 
-**AWS services**: S3 (including the public OpenAQ archive on the Registry of Open Data on AWS), Lambda (container images), ECR, EventBridge Scheduler, API Gateway (HTTP API), DynamoDB, SNS, Bedrock, Amplify.
+**AWS services**: S3 (including the public OpenAQ archive on the Registry of Open Data on AWS), Lambda (container images), ECR, EventBridge Scheduler, API Gateway (HTTP API), DynamoDB, SNS, Amplify. Bedrock is supported but not used on the live site.
 
 ## Data sources
 
@@ -115,7 +115,7 @@ Tests (no network needed): `python -m pytest -q`
 - **Sparse sensors.** Forecasts are city-level daily means, not street-level.
 - **Uneven training data.** OpenAQ has almost no Indian government (CPCB) station data from late 2022 to early 2025, so 2023 and 2024 cover Delhi only, from one station.
 - **SHAP is not causal.** The "push from farm fires" is the model's estimate of how much fires raise PM2.5 above today's level. It leaves out smoke already in today's reading, and it is not a measured source apportionment. It is cross-checked against the trajectories.
-- **Ask falls back when Bedrock is unavailable.** The agent is built for Bedrock, but AWS does not give our new account model access until it has some billing history. For now, Ask on the live site returns the forecast in fixed sentences and says the AI assistant is unavailable.
+- **Ask uses Gemini, not Bedrock.** The agent was built for Bedrock, but AWS does not give our new account model access until it has some billing history. If Gemini fails or reaches its usage limit, Ask returns the forecast in fixed sentences and says the AI assistant is unavailable.
 - **Mid-December has few fires.** The Time Machine replays October to December; live smog in late December is driven mostly by trapped air and local sources, which the SHAP view shows.
 
 ## License
