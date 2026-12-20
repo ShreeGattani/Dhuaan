@@ -115,7 +115,7 @@ Tests (no network needed): `python -m pytest -q`
 - **Sparse sensors.** Forecasts are city-level daily means, not street-level.
 - **Uneven training data.** OpenAQ has almost no Indian government (CPCB) station data from late 2022 to early 2025, so 2023 and 2024 cover Delhi only, from one station.
 - **SHAP is not causal.** The "push from farm fires" is the model's estimate of how much fires raise PM2.5 above today's level. It leaves out smoke already in today's reading, and it is not a measured source apportionment. It is cross-checked against the trajectories.
-- **Ask falls back when Bedrock is unavailable.** AWS had not yet enabled Bedrock on our new account as of 20 December 2026. Until it does, Ask returns the forecast in fixed sentences, labelled as not from the AI assistant.
+- **Ask falls back when Bedrock is unavailable.** The agent is built for Bedrock, but AWS does not give our new account model access until it has some billing history. For now, Ask on the live site returns the forecast in fixed sentences and says the AI assistant is unavailable.
 - **Mid-December has few fires.** The Time Machine replays October to December; live smog in late December is driven mostly by trapped air and local sources, which the SHAP view shows.
 
 ## License
