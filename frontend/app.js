@@ -18,6 +18,15 @@
     const b = band(v);
     return `<span class="chip${b[3] ? " light" : ""}" style="background:${css(b[2])}">${b[1]}</span>`;
   };
+  // India's AQI (CPCB) for a 24 h mean PM2.5: straight lines between these points, 500 at most.
+  const AQI_POINTS = [[0, 0], [30, 50], [60, 100], [90, 200], [120, 300], [250, 400], [380, 500]];
+  const aqi = (v) => {
+    if (v >= 380) return 500;
+    const i = AQI_POINTS.findIndex(([pm]) => v <= pm) || 1;
+    const [[p0, a0], [p1, a1]] = [AQI_POINTS[i - 1], AQI_POINTS[i]];
+    const x = Math.round(a0 + ((v - p0) * (a1 - a0)) / (p1 - p0));
+    return v > p0 && a0 ? Math.max(x, a0 + 1) : x; // keep it in the same category as the PM2.5 label
+  };
   const fmt = (v, d = 0) => (v == null || Number.isNaN(v) ? "–" : Number(v).toFixed(d));
   const niceDate = (iso, opts = { day: "numeric", month: "long", year: "numeric" }) =>
     new Date(iso + "T00:00:00").toLocaleDateString("en-IN", opts);
@@ -332,8 +341,8 @@
       const b = band(f.pm25);
       return `<div class="day" style="border-top-color:${css(b[2])}">
         <div class="when">${f.horizon === 1 ? "Tomorrow" : "Day after"}, ${niceDate(f.target_date, { weekday: "short", day: "numeric", month: "short" })}</div>
-        <div class="num">${fmt(f.pm25)}</div><div class="unit">µg/m³ ${chip(f.pm25)}</div>
-        <div class="range">Likely ${fmt(f.low)}–${fmt(f.high)}</div>
+        <div class="num">${aqi(f.pm25)}</div><div class="unit">AQI (PM2.5) ${chip(f.pm25)}</div>
+        <div class="range">PM2.5: ${fmt(f.pm25)} µg/m³<br>Likely ${fmt(f.low)}–${fmt(f.high)} µg/m³</div>
         <div class="fire">${firePush(f)}</div></div>`;
     }).join("") || "<p>No forecast for this city (no recent station data).</p>";
     const t1 = fs.find((f) => f.horizon === 1);
