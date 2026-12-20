@@ -300,6 +300,14 @@
       || "<li>None</li>";
   }
 
+  // Below 0.5% the share would read "0%", which looks like missing data.
+  function firePush(f) {
+    const share = 100 * f.explanation.fire_share;
+    if (share >= 0.5) return `${fmt(share)}% of this is a push from farm fires`;
+    const few = f.inputs.region_fires_48h < 100;
+    return `No extra push from farm fires${few ? " (few fires in Punjab and Haryana now)" : ""}`;
+  }
+
   // ----- Forecast -----
   function renderForecast() {
     legend([["dot", "Fires in the last 24 h"], ["smoke", "Where that smoke is heading"]]);
@@ -326,7 +334,7 @@
         <div class="when">${f.horizon === 1 ? "Tomorrow" : "Day after"}, ${niceDate(f.target_date, { weekday: "short", day: "numeric", month: "short" })}</div>
         <div class="num">${fmt(f.pm25)}</div><div class="unit">µg/m³ ${chip(f.pm25)}</div>
         <div class="range">Likely ${fmt(f.low)}–${fmt(f.high)}</div>
-        <div class="fire">${fmt(100 * f.explanation.fire_share)}% of this is a push from farm fires</div></div>`;
+        <div class="fire">${firePush(f)}</div></div>`;
     }).join("") || "<p>No forecast for this city (no recent station data).</p>";
     const t1 = fs.find((f) => f.horizon === 1);
     waterfall("f-why", t1 && t1.explanation);
