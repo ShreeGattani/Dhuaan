@@ -475,6 +475,16 @@
     state.series = series.value || null;
     state.validation = validation.value || null;
     state.latest = latest.value || null;
+    // End the replay on the last day with station readings (the archive lags a few days).
+    if (state.series) {
+      const has = (i) => Object.values(state.series.cities).some((c) => c.pm25[i] != null);
+      let last = state.meta.replay.dates.length - 1;
+      while (last > 0 && !has(last)) last--;
+      const cut = (a) => (Array.isArray(a) ? a.slice(0, last + 1) : a);
+      state.meta.replay.dates = cut(state.meta.replay.dates);
+      state.series.region_fires = cut(state.series.region_fires);
+      for (const c of Object.values(state.series.cities)) for (const k in c) c[k] = cut(c[k]);
+    }
     const dates = state.meta.replay.dates;
     $("slider").max = Math.max(dates.length - 1, 0);
     $("tl-range").textContent = dates.length ? `${niceDate(dates[0], { day: "numeric", month: "short" })} – ${niceDate(dates[dates.length - 1], { day: "numeric", month: "short", year: "numeric" })}` : "";
